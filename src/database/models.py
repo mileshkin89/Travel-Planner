@@ -1,3 +1,5 @@
+"""SQLAlchemy ORM models for projects and places."""
+
 from datetime import date, datetime
 
 from sqlalchemy import (
