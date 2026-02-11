@@ -1,9 +1,11 @@
 """API for fetching places (artworks) from Art Institute of Chicago API."""
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
+from src.auth import get_current_user
+from src.database.models import User
 from src.exceptions import ArtworkNotFoundError
-from src.services.artic_api import ArticApiClient, get_artic_client
+from src.services.artic_api import get_artic_client
 
 router = APIRouter(prefix="/places", tags=["Places (External API)"])
 
@@ -17,6 +19,7 @@ async def search_places(
     q: str = Query(..., min_length=1, description="Search query string"),
     limit: int = Query(12, ge=1, le=100, description="Number of results per page"),
     page: int = Query(1, ge=1, description="Page number (1-based)"),
+    _user: User = Depends(get_current_user),
 ):
     """Search artworks in Art Institute of Chicago API.
 
@@ -36,7 +39,10 @@ async def search_places(
     summary="Get place by ID",
     response_description="Artwork details from Art Institute of Chicago API",
 )
-async def get_place(artwork_id: str):
+async def get_place(
+    artwork_id: str,
+    _user: User = Depends(get_current_user),
+):
     """Fetch a single artwork by ID from Art Institute of Chicago API.
 
     Use to verify place existence before adding it to a project.

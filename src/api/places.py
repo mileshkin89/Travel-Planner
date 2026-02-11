@@ -2,7 +2,9 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from src.auth import get_current_user
 from src.database.db import get_db_depends
+from src.database.models import User
 from src.exceptions import (
     ArtworkNotFoundError,
     DuplicatePlaceError,
@@ -35,6 +37,7 @@ async def add_place_endpoint(
     project_id: int,
     data: AddPlaceRequest,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
 ):
     """Add a place to a project.
 
@@ -61,6 +64,7 @@ async def add_place_endpoint(
 async def list_places_endpoint(
     project_id: int,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
     page: int = Query(1, ge=1, description="Page number"),
     limit: int = Query(10, ge=1, le=100, description="Items per page"),
     visited: bool | None = Query(None, description="Filter by visited status"),
@@ -102,6 +106,7 @@ async def get_place_endpoint(
     project_id: int,
     place_id: int,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
 ):
     """Fetch a single place within a project by ID."""
     place = await get_place(db, project_id, place_id)
@@ -122,6 +127,7 @@ async def update_place_endpoint(
     place_id: int,
     data: PlaceUpdate,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
 ):
     """Update place notes and/or visited status.
 

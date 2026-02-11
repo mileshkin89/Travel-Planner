@@ -8,6 +8,26 @@ from pydantic import BaseModel, ConfigDict, Field
 T = TypeVar("T")
 
 
+# --- User / Auth ---
+
+
+class UserCreate(BaseModel):
+    """Request body for user registration."""
+
+    username: str = Field(..., min_length=1, max_length=255, description="Login name (unique)")
+    password: str = Field(..., min_length=6, description="Password (min 6 characters)")
+
+
+class UserResponse(BaseModel):
+    """User data returned by the API (e.g. after registration or from GET /auth/me)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int = Field(..., description="User ID")
+    username: str = Field(..., description="Login name")
+    created_at: datetime = Field(..., description="Account creation timestamp (UTC)")
+
+
 # --- Pagination ---
 
 

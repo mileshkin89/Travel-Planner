@@ -4,7 +4,9 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from src.auth import get_current_user
 from src.database.db import get_db_depends
+from src.database.models import User
 from src.exceptions import (
     ArtworkNotFoundError,
     DuplicatePlaceError,
@@ -90,6 +92,7 @@ def _project_to_list_response(project) -> dict:
 async def create_project_endpoint(
     data: ProjectCreate,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
 ):
     """Create a travel project.
 
@@ -112,6 +115,7 @@ async def create_project_endpoint(
 )
 async def list_projects_endpoint(
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
     page: int = Query(1, ge=1, description="Page number"),
     limit: int = Query(10, ge=1, le=100, description="Items per page"),
     completed: bool | None = Query(None, description="Filter by completion status"),
@@ -155,6 +159,7 @@ async def list_projects_endpoint(
 async def get_project_endpoint(
     project_id: int,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
 ):
     """Fetch a single travel project by ID with all its places."""
     project = await get_project_with_places(db, project_id)
@@ -174,6 +179,7 @@ async def update_project_endpoint(
     project_id: int,
     data: ProjectUpdate,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
 ):
     """Update project name, description, and/or start date."""
     project = await update_project(db, project_id, data)
@@ -195,6 +201,7 @@ async def update_project_endpoint(
 async def delete_project_endpoint(
     project_id: int,
     db=Depends(get_db_depends),
+    _user: User = Depends(get_current_user),
 ):
     """Delete a project.
 
