@@ -6,7 +6,7 @@ sys.path.append(str(BASE_DIR / "src"))
 
 from logging.config import fileConfig
 
-from alembic import context
+from alembic import context  # type: ignore[import]
 from database import models  # noqa F401
 from database.models import Base
 from database.db import sync_engine
