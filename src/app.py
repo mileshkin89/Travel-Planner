@@ -2,11 +2,9 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 
 from src.api import auth_router, places_external_router, places_router, projects_router
-from src.auth import get_current_user
-from src.database.models import User
 
 
 @asynccontextmanager
@@ -43,15 +41,3 @@ app.include_router(places_external_router, prefix="/api")
 async def read_root():
     """Health check endpoint to verify API availability."""
     return {"message": "Travel Planner API is running"}
-
-
-@app.get(
-    "/api/example/protected",
-    tags=["Auth"],
-    summary="Example protected route",
-    response_description="Current user info (demonstrates auth)",
-    responses={401: {"description": "Invalid or missing credentials"}},
-)
-async def example_protected_route(user: User = Depends(get_current_user)):
-    """Example endpoint that requires HTTP Basic Auth. Returns the authenticated user's username."""
-    return {"message": "Access granted", "username": user.username}

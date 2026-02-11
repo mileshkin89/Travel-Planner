@@ -59,3 +59,14 @@ async def register(
 async def me(user: User = Depends(get_current_user)):
     """Return the current authenticated user (validates HTTP Basic credentials)."""
     return UserResponse.model_validate(user)
+
+
+@router.get(
+    "/example/protected",
+    summary="Example protected route",
+    response_description="Current user info (demonstrates auth)",
+    responses={401: {"description": "Invalid or missing credentials"}},
+)
+async def example_protected_route(user: User = Depends(get_current_user)):
+    """Example endpoint that requires HTTP Basic Auth. Returns the authenticated user's username."""
+    return {"message": "Access granted", "username": user.username}
