@@ -63,6 +63,7 @@ class Project(Base):
         back_populates="project",
         cascade="all, delete-orphan",
         passive_deletes=True,
+        lazy="selectin",
     )
 
     def __repr__(self) -> str:
@@ -112,7 +113,10 @@ class Place(Base):
         nullable=False,
     )
 
-    project: Mapped["Project"] = relationship(back_populates="places")
+    project: Mapped["Project"] = relationship(
+        back_populates="places",
+        lazy="selectin",
+    )
 
     def __repr__(self) -> str:
         return f"<Place id={self.id} external_id={self.external_id!r}>"
